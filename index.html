@@ -1,0 +1,2268 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1e293b">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>📅 Escala 3x3 Pro — Calendário Anual</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --work-bg: #2563eb;
+      --work-text: #ffffff;
+      --work-light: #dbeafe;
+      --off-bg: #10b981;
+      --off-text: #ffffff;
+      --off-light: #d1fae5;
+      --vacation-bg: #8b5cf6;
+      --vacation-text: #ffffff;
+      --vacation-light: #ede9fe;
+      --holiday-ring: #0ea5e9;
+      --weekend-glow: rgba(14, 165, 233, 0.75);
+      --accent: #f59e0b;
+      --header-bg: #1e293b;
+      --header-text: #f8fafc;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --work-bg: #3b82f6;
+      --work-text: #ffffff;
+      --work-light: #1e3a8a;
+      --off-bg: #059669;
+      --off-text: #ffffff;
+      --off-light: #064e3b;
+      --vacation-bg: #7c3aed;
+      --vacation-text: #ffffff;
+      --vacation-light: #2e1065;
+      --holiday-ring: #38bdf8;
+      --weekend-glow: rgba(56, 189, 248, 0.8);
+      --accent: #fbbf24;
+      --header-bg: #0f172a;
+      --header-text: #f8fafc;
+      --shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s, color 0.25s;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background-color: var(--header-bg);
+      color: var(--header-text);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+
+    .brand span {
+      font-size: 0.85rem;
+      background: rgba(255,255,255,0.12);
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: #cbd5e1;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+      background: #334155;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #2563eb; }
+    .btn-success { background: #059669; }
+    .btn-warning { background: #d97706; }
+    .btn-vacation { background: #7c3aed; }
+    .btn-info { background: #0284c7; }
+
+    .year-selector {
+      display: flex;
+      align-items: center;
+      background: #334155;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .year-selector button {
+      background: transparent;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .year-selector button:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .year-selector span {
+      padding: 0 12px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-icon {
+      font-size: 1.8rem;
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-info h3 {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-info p {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* Banner da Loja */
+    .store-banner {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 2px solid #eab308;
+    }
+
+    .store-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1 1 320px;
+    }
+
+    .store-logo-slot {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: #eab308;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(234, 179, 8, 0.35);
+    }
+
+    .store-logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .store-banner-text h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #facc15;
+    }
+
+    .store-banner-text p {
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      margin-top: 3px;
+    }
+
+    .store-banner-cta {
+      background: #eab308;
+      color: #0f172a;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s, background-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .store-banner-cta:hover {
+      background: #facc15;
+      transform: translateY(-1px);
+    }
+
+    .legend-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 6px;
+    }
+
+    .view-toggle button.active {
+      background: var(--work-bg);
+      color: white;
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .months-grid.single-month {
+      grid-template-columns: 1fr;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    .month-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .month-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .month-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .month-stats {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .weekdays div.wk-end {
+      color: #0284c7;
+    }
+
+    body.dark .weekdays div.wk-end {
+      color: #38bdf8;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    /* Animação sutil de pulso azul para Sábados e Domingos */
+    @keyframes weekendPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+      }
+      50% {
+        box-shadow: 0 0 7px 2px var(--weekend-glow), inset 0 0 0 1.5px #7dd3fc;
+      }
+    }
+
+    .day-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      border: 2px solid transparent;
+      transition: transform 0.12s, box-shadow 0.12s;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .day-cell:hover:not(.empty) {
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      z-index: 3;
+    }
+
+    .day-cell.empty {
+      cursor: default;
+      background: transparent;
+    }
+
+    .day-cell.work {
+      background-color: var(--work-bg);
+      color: var(--work-text);
+    }
+
+    .day-cell.off {
+      background-color: var(--off-bg);
+      color: var(--off-text);
+    }
+
+    .day-cell.vacation {
+      background-color: var(--vacation-bg);
+      color: var(--vacation-text);
+    }
+
+    .day-cell.pre-start {
+      background-color: var(--border);
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    /* Sábado e Domingo: destaque azul piscando sutilmente */
+    .day-cell.weekend:not(.empty):not(.past-day) {
+      border-color: #38bdf8;
+      animation: weekendPulse 2.6s ease-in-out infinite;
+    }
+
+    /* Feriado: destaque azul-ciano elegante mantendo TRAB ou FOLGA */
+    .day-cell.holiday:not(.empty) {
+      border-color: var(--holiday-ring);
+      background-image: linear-gradient(135deg, rgba(14, 165, 233, 0.32) 0%, rgba(2, 132, 199, 0.12) 100%);
+    }
+
+    .holiday-badge {
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+
+    .appt-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 3px;
+      font-size: 0.6rem;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    /* Dias que já passaram: tom avermelhado discreto + X fino */
+    .day-cell.past-day:not(.empty) {
+      opacity: 0.58;
+      filter: saturate(0.75);
+    }
+
+    .day-cell.past-day:not(.empty)::before,
+    .day-cell.past-day:not(.empty)::after {
+      content: '';
+      position: absolute;
+      width: 125%;
+      height: 2px;
+      background-color: rgba(239, 68, 68, 0.85);
+      top: 50%;
+      left: -12.5%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .day-cell.past-day:not(.empty)::before {
+      transform: rotate(45deg);
+    }
+
+    .day-cell.past-day:not(.empty)::after {
+      transform: rotate(-45deg);
+    }
+
+    .day-cell.today {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px var(--accent) !important;
+      animation: none !important;
+      opacity: 1 !important;
+      z-index: 2;
+    }
+
+    .day-tag {
+      font-size: 0.58rem;
+      font-weight: 700;
+      opacity: 0.95;
+      margin-top: 1px;
+      letter-spacing: 0.2px;
+    }
+
+    .note-dot {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 0.6rem;
+      line-height: 1;
+    }
+
+    .month-nav-single {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      background: var(--card);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      padding: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 130px;
+      gap: 10px;
+    }
+
+    .appt-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .appt-box-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .appt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .appt-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid #f59e0b;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .appt-item.done {
+      border-left-color: #10b981;
+      opacity: 0.75;
+    }
+
+    .appt-item.done strong {
+      text-decoration: line-through;
+    }
+
+    .appt-item-info strong {
+      font-size: 0.92rem;
+      display: block;
+    }
+
+    .appt-item-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #d97706;
+    }
+
+    body.dark .appt-item-time {
+      color: #fbbf24;
+    }
+
+    .appt-item-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: pre-line;
+    }
+
+    .appt-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: #ffffff;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .holiday-banner {
+      background: rgba(14, 165, 233, 0.15);
+      border: 1px solid var(--holiday-ring);
+      color: #0284c7;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    body.dark .holiday-banner {
+      color: #38bdf8;
+    }
+
+    .vacation-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vacation-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .vacation-item strong {
+      color: var(--vacation-bg);
+    }
+
+    body.dark .vacation-item strong {
+      color: #a78bfa;
+    }
+
+    .agenda-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid #2563eb;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .agenda-item.done {
+      border-left-color: #10b981;
+      opacity: 0.72;
+    }
+
+    .agenda-item.done strong {
+      text-decoration: line-through;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 6px;
+      background: var(--border);
+      color: var(--text);
+    }
+
+    /* Estilos específicos para Modais de Instalação e Termos */
+    .info-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .info-box h3 {
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: var(--work-bg);
+    }
+
+    body.dark .info-box h3 {
+      color: #60a5fa;
+    }
+
+    .info-box ul, .info-box ol {
+      padding-left: 20px;
+      margin-top: 4px;
+    }
+
+    .info-box li {
+      margin-bottom: 4px;
+    }
+
+    .terms-scroll {
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media print {
+      header, .controls, .view-toggle, .btn, .store-banner { display: none !important; }
+      body { background: white; color: black; }
+      .months-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .month-card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>🏭 Escala 3x3 Pro</h1>
+        <span id="shiftBadge">⏰ 05:00 às 17:00 (12h)</span>
+      </div>
+      <div class="controls">
+        <div class="year-selector">
+          <button onclick="changeYear(-1)" title="Ano Anterior">◀</button>
+          <span id="currentYearLabel">2027</span>
+          <button onclick="changeYear(1)" title="Próximo Ano">▶</button>
+        </div>
+        <button class="btn btn-warning" onclick="openAgendaModal()">📌 Agenda (<span id="headerApptCount">0</span>)</button>
+        <button class="btn btn-vacation" onclick="openVacationModal()">🏖️ Férias</button>
+        <button class="btn" onclick="openConfigModal()">⚙️ Configurar Escala</button>
+        <button class="btn" onclick="exportBackup()">💾 Exportar JSON</button>
+        <button class="btn" onclick="document.getElementById('importFileInput').click()">📂 Importar JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" onchange="importBackup(event)">
+        <button class="btn btn-info" onclick="openInstallModal()">📲 Instalar App</button>
+        <button class="btn btn-success" onclick="shareApp()">📤 Compartilhar</button>
+        <button class="btn" onclick="openTermsModal()">📜 Termos de Uso</button>
+        <button class="btn" onclick="window.print()">🖨️ Imprimir</button>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Escuro</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Resumo Anual -->
+    <div class="summary-bar">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--work-light); color: var(--work-bg);">🏭</div>
+        <div class="stat-info">
+          <h3>Dias Trabalhados (<span class="yr-txt">2027</span>)</h3>
+          <p id="statWorkDays">0 dias</p>
+          <div class="stat-sub" id="statWorkSub"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: var(--off-light); color: var(--off-bg);">🌴</div>
+        <div class="stat-info">
+          <h3>Dias de Folga (<span class="yr-txt">2027</span>)</h3>
+          <p id="statOffDays">0 dias</p>
+          <div class="stat-sub" id="statVacationSub"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #fef3c7; color: #d97706;">⏱️</div>
+        <div class="stat-info">
+          <h3>Carga Horária Total</h3>
+          <p id="statTotalHours">0h</p>
+          <div class="stat-sub" id="statHoursSub"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #e0e7ff; color: #4f46e5;">📅</div>
+        <div class="stat-info">
+          <h3>Início do Ciclo</h3>
+          <p id="statStartDate">07/01/2027</p>
+          <div class="stat-sub" id="statHolidaysCount"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner da Loja de Afiliados -->
+    <div class="store-banner" id="storeBanner">
+      <div class="store-banner-left">
+        <div class="store-logo-slot" id="storeLogoSlot" title="GUSTAVOLOJAS">
+          <svg id="storeLogoSvg" viewBox="0 0 120 120" width="60" height="60" aria-label="Logo GUSTAVOLOJAS">
+            <rect x="6" y="6" width="108" height="108" rx="24" fill="#eab308"/>
+            <rect x="28" y="24" width="64" height="10" rx="4" fill="#0f172a"/>
+            <path d="M24 39 H96 L101 55 H87 V49 H75 V55 H65 V49 H55 V55 H45 V49 H33 V55 H19 Z" fill="#0f172a"/>
+            <path d="M32 61 H43 V79 C43 83.4 46.6 87 51 87 H69 C73.4 87 77 83.4 77 79 V61 H88 V80 C88 89.4 80.4 97 71 97 H49 C39.6 97 32 89.4 32 80 Z" fill="#0f172a"/>
+            <text x="60" y="110" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="900" font-family="Arial, sans-serif">GUSTAVOLOJAS</text>
+          </svg>
+          <img id="storeLogoImg" alt="Logo Gustavo Lojas">
+        </div>
+        <div class="store-banner-text">
+          <h2>🛒 Gustavo Lojas — A maior loja de afiliados do Brasil</h2>
+          <p>Entre na nossa loja, conheça nossos produtos e aproveite os melhores achadinhos e ofertas!</p>
+        </div>
+      </div>
+      <a class="store-banner-cta" href="https://gustavobueno301412-bit.github.io/gustavo-lojas/index.html" target="_blank" rel="noopener noreferrer" onclick="playBeep(680)">
+        🚀 Conhecer a Loja
+      </a>
+    </div>
+
+    <!-- Legenda e Modo de Visualização -->
+    <div class="legend-bar">
+      <div class="legend-items">
+        <div class="legend-item">
+          <span class="dot" style="background: var(--work-bg);"></span>
+          <span>Trabalho</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: var(--off-bg);"></span>
+          <span>Folga</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="background: var(--vacation-bg);"></span>
+          <span>Férias</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="border: 2px solid #38bdf8; box-shadow: 0 0 6px #38bdf8;"></span>
+          <span>Sáb/Dom (Pulso Azul)</span>
+        </div>
+        <div class="legend-item">
+          <span>🎉 Feriado</span>
+        </div>
+        <div class="legend-item">
+          <span>📌 Compromisso</span>
+        </div>
+        <div class="legend-item">
+          <span style="color: #ef4444; font-weight: 800;">❌ Dia Passado</span>
+        </div>
+        <div class="legend-item">
+          <span class="dot" style="border: 2px solid var(--accent);"></span>
+          <span>Hoje</span>
+        </div>
+      </div>
+      <div class="view-toggle">
+        <button class="btn active" id="btnViewAll" onclick="setViewMode('all')">🗓️ Ano Inteiro (12 Meses)</button>
+        <button class="btn" id="btnViewMonth" onclick="setViewMode('month')">🔍 Mês a Mês</button>
+      </div>
+    </div>
+
+    <!-- Navegação Mês a Mês (oculta no modo ano inteiro) -->
+    <div class="month-nav-single" id="singleMonthNav" style="display: none;">
+      <button class="btn" onclick="changeSingleMonth(-1)">◀ Mês Anterior</button>
+      <strong id="singleMonthTitle" style="font-size: 1.1rem; text-transform: capitalize;">Janeiro 2027</strong>
+      <button class="btn" onclick="changeSingleMonth(1)">Próximo Mês ▶</button>
+    </div>
+
+    <!-- Grade de Calendários -->
+    <div class="months-grid" id="calendarContainer"></div>
+  </div>
+
+  <!-- Modal de Detalhes / Compromissos / Anotação do Dia -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalDateTitle">📅 07/01/2027</h2>
+        <button class="close-btn" onclick="closeModal('dayModal')">&times;</button>
+      </div>
+      <div id="modalHolidayBanner" class="holiday-banner" style="display: none;"></div>
+      <div id="modalStatusBadge" class="badge-status"></div>
+
+      <!-- CRUD de Compromissos do Dia -->
+      <div class="appt-box">
+        <div class="appt-box-title">
+          <span>📌 Compromissos do Dia (Folga ou Pós-Turno)</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span id="apptCounter" style="font-size: 0.78rem; color: var(--text-muted);">0</span>
+            <button class="btn" style="padding: 4px 8px; font-size: 0.75rem;" onclick="copyDaySummaryWhatsApp()" title="Copiar resumo do dia para WhatsApp">📋 WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="form-row-2" style="margin-bottom: 8px;">
+          <div>
+            <label for="apptTitle" style="display:block; font-size:0.78rem; font-weight:600; color:var(--text-muted); margin-bottom:4px;">Nome do compromisso</label>
+            <input type="text" id="apptTitle" placeholder="Ex: Dentista, Banco, Resolver documento...">
+          </div>
+          <div>
+            <label for="apptTime" style="display:block; font-size:0.78rem; font-weight:600; color:var(--text-muted); margin-bottom:4px;">Horário</label>
+            <input type="time" id="apptTime">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          <label for="apptDesc" style="display:block; font-size:0.78rem; font-weight:600; color:var(--text-muted); margin-bottom:4px;">Descrição</label>
+          <textarea id="apptDesc" rows="2" placeholder="Detalhes, endereço ou observação do compromisso..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 8px; justify-content: flex-end;">
+          <button class="btn" id="apptCancelEditBtn" style="display: none; padding: 6px 10px; font-size: 0.82rem;" onclick="cancelApptEdit()">Cancelar edição</button>
+          <button class="btn btn-success" id="apptSaveBtn" style="padding: 6px 12px; font-size: 0.85rem;" onclick="saveAppointment()">➕ Adicionar Compromisso</button>
+        </div>
+
+        <div id="dayAppointmentsList" class="appt-list"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="dayOverride">Status manual neste dia (opcional — útil para trocas ou hora extra):</label>
+        <select id="dayOverride">
+          <option value="auto">🔄 Automático da Escala 3x3</option>
+          <option value="work">🏭 Forçar: Dia de Trabalho / Extra</option>
+          <option value="off">🌴 Forçar: Folga / Troca</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" id="dayCustomHoliday">
+          <span>🎉 Marcar este dia como Feriado (Municipal / Ponto Facultativo)</span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="dayNote">📝 Anotação / Lembrete / Nome do Feriado:</label>
+        <textarea id="dayNote" rows="2" placeholder="Ex: Hora extra, troca de turno, Feriado Municipal..."></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" style="background: #ef4444;" onclick="clearDayData()">🗑️ Limpar Dia</button>
+        <button class="btn" onclick="closeModal('dayModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveDayData()">💾 Salvar Dia</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Agenda Anual de Compromissos -->
+  <div class="modal-backdrop" id="agendaModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📌 Compromissos do Ano (<span class="yr-txt">2027</span>)</h2>
+        <button class="close-btn" onclick="closeModal('agendaModal')">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+        Veja todos os compromissos cadastrados no ano em ordem cronológica. Clique em <strong>Abrir Dia</strong> para editar ou adicionar novos itens.
+      </p>
+      <div id="agendaListContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('agendaModal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Férias -->
+  <div class="modal-backdrop" id="vacationModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🏖️ Programar Férias</h2>
+        <button class="close-btn" onclick="closeModal('vacationModal')">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px;">
+        Informe quando você vai tirar férias e a quantidade de dias (ex: 15, 20 ou 30 dias). O sistema abaterá automaticamente os dias e horas trabalhadas do dashboard.
+      </p>
+
+      <div class="form-group">
+        <label for="vacStartDate">📅 Data de início das férias:</label>
+        <input type="date" id="vacStartDate">
+      </div>
+
+      <div class="form-group">
+        <label for="vacDaysCount">🔢 Quantidade de dias de férias:</label>
+        <input type="number" id="vacDaysCount" min="1" max="60" value="30" placeholder="Ex: 15, 20 ou 30">
+      </div>
+
+      <div class="form-group">
+        <label for="vacLabel">📝 Descrição (opcional):</label>
+        <input type="text" id="vacLabel" placeholder="Ex: Férias Setembro, 1ª Parcela...">
+      </div>
+
+      <div class="modal-actions" style="margin-top: 8px; margin-bottom: 14px;">
+        <button class="btn btn-vacation" onclick="addVacationPeriod()">➕ Adicionar Férias</button>
+      </div>
+
+      <div id="vacationListContainer" class="vacation-list"></div>
+
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('vacationModal')">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configuração da Escala -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ Configurações da Escala</h2>
+        <button class="close-btn" onclick="closeModal('configModal')">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label for="cfgStartDate">📅 Primeiro dia de trabalho do ciclo (Dia 1 de 3):</label>
+        <input type="date" id="cfgStartDate" value="2027-01-07">
+      </div>
+
+      <div class="form-group">
+        <label for="cfgWorkDays">🏭 Dias seguidos trabalhando:</label>
+        <input type="number" id="cfgWorkDays" min="1" max="30" value="3">
+      </div>
+
+      <div class="form-group">
+        <label for="cfgOffDays">🌴 Dias seguidos de folga:</label>
+        <input type="number" id="cfgOffDays" min="1" max="30" value="3">
+      </div>
+
+      <div class="form-group">
+        <label for="cfgShiftText">⏰ Descrição do Horário:</label>
+        <input type="text" id="cfgShiftText" value="05:00 às 17:00 (12h)">
+      </div>
+
+      <div class="form-group">
+        <label for="cfgHoursPerDay">⏱️ Horas por turno trabalhado:</label>
+        <input type="number" id="cfgHoursPerDay" min="1" max="24" step="0.5" value="12">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" onclick="closeModal('configModal')">Cancelar</button>
+        <button class="btn btn-success" onclick="saveConfig()">✅ Aplicar Escala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Como Instalar o Aplicativo -->
+  <div class="modal-backdrop" id="installModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📲 Como Instalar o Aplicativo</h2>
+        <button class="close-btn" onclick="closeModal('installModal')">&times;</button>
+      </div>
+
+      <div id="directInstallBox" class="info-box" style="display: none; border-color: #10b981; background: var(--off-light);">
+        <h3 style="color: #059669;">⚡ Instalação Rápida Disponível!</h3>
+        <p style="margin-bottom: 10px;">Seu navegador permite instalar o <strong>Escala 3x3 Pro</strong> diretamente na tela inicial com um clique:</p>
+        <button class="btn btn-success" onclick="triggerInstallPrompt()">📲 Instalar Agora no Aparelho</button>
+      </div>
+
+      <div class="info-box">
+        <h3>🤖 Android (Google Chrome / Edge)</h3>
+        <ol>
+          <li>Abra este site pelo navegador <strong>Google Chrome</strong>.</li>
+          <li>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito.</li>
+          <li>Selecione <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</li>
+          <li>Confirme tocando em <strong>Instalar</strong>. O ícone aparecerá junto aos seus apps e funcionará até offline!</li>
+        </ol>
+      </div>
+
+      <div class="info-box">
+        <h3>🍎 iPhone / iPad (Safari)</h3>
+        <ol>
+          <li>Abra este site usando o navegador <strong>Safari</strong>.</li>
+          <li>Toque no botão <strong>Compartilhar (quadrado com seta para cima ⬆️)</strong> na barra inferior.</li>
+          <li>Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.</li>
+          <li>Toque em <strong>Adicionar</strong> no canto superior direito.</li>
+        </ol>
+      </div>
+
+      <div class="info-box">
+        <h3>💻 Computador (Windows / Mac / Linux)</h3>
+        <ol>
+          <li>No <strong>Chrome</strong> ou <strong>Edge</strong>, clique no ícone de instalação (tela com seta 📥) na barra de endereço, ao lado dos favoritos.</li>
+          <li>Clique em <strong>Instalar</strong> para abrir o aplicativo em janela própria.</li>
+        </ol>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="closeModal('installModal')">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Termos de Uso e Privacidade -->
+  <div class="modal-backdrop" id="termsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📜 Termos de Uso e Privacidade</h2>
+        <button class="close-btn" onclick="closeModal('termsModal')">&times;</button>
+      </div>
+
+      <div class="terms-scroll">
+        <div class="info-box">
+          <h3>1. Finalidade do Aplicativo</h3>
+          <p>O <strong>Escala 3x3 Pro</strong> é uma ferramenta gratuita de organização pessoal desenvolvida pela <strong>Bueno Software</strong> para auxiliar trabalhadores de turnos (como escala 3x3, 4x2, 12x36, etc.) no controle de dias trabalhados, folgas, férias, feriados e compromissos pessoais.</p>
+        </div>
+
+        <div class="info-box">
+          <h3>2. Privacidade e Armazenamento Local</h3>
+          <p>Todas as informações cadastradas por você (data de início da escala, horários, férias, anotações e compromissos) ficam salvas <strong>exclusivamente no armazenamento interno do seu próprio navegador (localStorage)</strong>. Nenhum dado pessoal ou da sua rotina é enviado para servidores externos.</p>
+        </div>
+
+        <div class="info-box">
+          <h3>3. Backup e Segurança dos Dados</h3>
+          <p>Como os dados permanecem no dispositivo do usuário, a limpeza do cache/dados do navegador ou a troca de aparelho apagará os registros locais. Utilize regularmente a função <strong>"💾 Exportar JSON"</strong> para guardar uma cópia de segurança dos seus dados.</p>
+        </div>
+
+        <div class="info-box">
+          <h3>4. Responsabilidade e Conferência Oficial</h3>
+          <p>Os cálculos de ciclos, feriados nacionais e horas trabalhadas têm caráter informativo e de apoio pessoal. Sempre confira sua escala oficial junto ao setor de Recursos Humanos (RH) ou liderança da sua empresa.</p>
+        </div>
+
+        <div class="info-box">
+          <h3>5. Links Externos e Afiliados</h3>
+          <p>O aplicativo exibe divulgação da loja parceira <strong>Gustavo Lojas</strong>. Ao clicar no banner promocional, o usuário será direcionado para a vitrine externa de ofertas, sujeita às políticas das respectivas plataformas parceiras.</p>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="closeModal('termsModal')">Fechar Termos</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // REGISTRO DO SERVICE WORKER (PWA) E PROMPT DE INSTALAÇÃO
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const box = document.getElementById('directInstallBox');
+      if (box) box.style.display = 'block';
+    });
+
+    function triggerInstallPrompt() {
+      if (!deferredInstallPrompt) return;
+      playBeep(680);
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(() => {
+        deferredInstallPrompt = null;
+        const box = document.getElementById('directInstallBox');
+        if (box) box.style.display = 'none';
+        closeModal('installModal');
+      });
+    }
+
+    function openInstallModal() {
+      playBeep(580);
+      document.getElementById('installModal').classList.add('open');
+    }
+
+    function openTermsModal() {
+      playBeep(580);
+      document.getElementById('termsModal').classList.add('open');
+    }
+
+    function shareApp() {
+      playBeep(660);
+      const appUrl = window.location.href;
+      const shareText = `🏭 *Escala 3x3 Pro — Calendário Anual*\nOrganize sua escala de trabalho, folgas, férias, feriados e compromissos direto no celular!\n\n👉 Acesse grátis:\n${appUrl}`;
+
+      if (navigator.share) {
+        navigator.share({
+          title: 'Escala 3x3 Pro — Calendário Anual',
+          text: 'Organize sua escala de trabalho, folgas, férias e compromissos direto no celular!',
+          url: appUrl
+        }).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText).then(() => {
+          alert('Link e mensagem de compartilhamento copiados! Agora é só colar no WhatsApp.');
+        }).catch(() => fallbackShareCopy(shareText));
+      } else {
+        fallbackShareCopy(shareText);
+      }
+    }
+
+    function fallbackShareCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      alert('Link e mensagem de compartilhamento copiados! Agora é só colar no WhatsApp.');
+    }
+
+    // =========================================================================
+    // ESTADO E STORAGE (Preparado para futura integração com Google Sheets)
+    // =========================================================================
+    const STORAGE_KEY = 'bueno_escala_3x3_v1';
+
+    const DEFAULT_STATE = {
+      config: {
+        startDate: '2027-01-07', // Início: 7 de janeiro de 2027
+        workDays: 3,
+        offDays: 3,
+        shiftText: '05:00 às 17:00 (12h)',
+        hoursPerDay: 12
+      },
+      daysData: {}, // Formato: { "2027-01-07": { override: "auto"|"work"|"off", note: "...", customHoliday: bool, appointments: [...] } }
+      vacations: [], // Formato: [{ id, startDate: "2027-09-01", days: 30, label: "Férias" }]
+      theme: 'light'
+    };
+
+    let appState = loadState();
+    let selectedYear = 2027;
+    let viewMode = 'all'; // 'all' ou 'month'
+    let singleMonthIndex = 0; // 0 = Janeiro
+    let activeDateKey = null;
+    let editingApptId = null;
+
+    const MONTH_NAMES = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+
+    const WEEKDAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    // =========================================================================
+    // AUDIO FEEDBACK (Web Audio API)
+    // =========================================================================
+    function playBeep(freq = 520, duration = 0.06) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA LOCALSTORAGE
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) },
+          daysData: parsed.daysData || {},
+          vacations: Array.isArray(parsed.vacations) ? parsed.vacations : [],
+          theme: parsed.theme || 'light'
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    // =========================================================================
+    // FERIADOS NACIONAIS AUTOMÁTICOS (Fixos e Móveis)
+    // =========================================================================
+    function getEasterDate(year) {
+      const a = year % 19;
+      const b = Math.floor(year / 100);
+      const c = year % 100;
+      const d = Math.floor(b / 4);
+      const e = b % 4;
+      const f = Math.floor((b + 8) / 25);
+      const g = Math.floor((b - f + 1) / 3);
+      const h = (19 * a + b - d - g + 15) % 30;
+      const i = Math.floor(c / 4);
+      const k = c % 4;
+      const l = (32 + 2 * e + 2 * i - h - k) % 7;
+      const m = Math.floor((a + 11 * h + 22 * l) / 451);
+      const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+      const day = ((h + l - 7 * m + 114) % 31) + 1;
+      return new Date(Date.UTC(year, month, day));
+    }
+
+    function addDaysUTC(utcDate, days) {
+      const d = new Date(utcDate.getTime() + days * 86400000);
+      return formatDateKey(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    }
+
+    function getYearHolidays(year) {
+      const holidays = {
+        [`${year}-01-01`]: 'Confraternização Universal',
+        [`${year}-04-21`]: 'Tiradentes',
+        [`${year}-05-01`]: 'Dia do Trabalho',
+        [`${year}-09-07`]: 'Independência do Brasil',
+        [`${year}-10-12`]: 'Nossa Senhora Aparecida',
+        [`${year}-11-02`]: 'Finados',
+        [`${year}-11-15`]: 'Proclamação da República',
+        [`${year}-11-20`]: 'Dia da Consciência Negra',
+        [`${year}-12-25`]: 'Natal'
+      };
+
+      const easter = getEasterDate(year);
+      holidays[addDaysUTC(easter, -48)] = 'Segunda de Carnaval';
+      holidays[addDaysUTC(easter, -47)] = 'Terça de Carnaval';
+      holidays[addDaysUTC(easter, -2)] = 'Sexta-Feira Santa';
+      holidays[addDaysUTC(easter, 0)] = 'Páscoa';
+      holidays[addDaysUTC(easter, 60)] = 'Corpus Christi';
+
+      return holidays;
+    }
+
+    // =========================================================================
+    // LÓGICA DA ESCALA 3x3, COMPROMISSOS E FÉRIAS
+    // =========================================================================
+    function parseDateUTC(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    }
+
+    function formatDateKey(year, monthIndex, day) {
+      const mm = String(monthIndex + 1).padStart(2, '0');
+      const dd = String(day).padStart(2, '0');
+      return `${year}-${mm}-${dd}`;
+    }
+
+    function formatDateBR(dateStr) {
+      const [y, m, d] = dateStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getDayAppointments(dateKey) {
+      const entry = appState.daysData[dateKey];
+      if (!entry || !Array.isArray(entry.appointments)) return [];
+      return entry.appointments;
+    }
+
+    function getYearAppointmentsCount(year) {
+      let total = 0;
+      for (const [dateKey, entry] of Object.entries(appState.daysData || {})) {
+        if (dateKey.startsWith(`${year}-`) && Array.isArray(entry.appointments)) {
+          total += entry.appointments.length;
+        }
+      }
+      return total;
+    }
+
+    function getVacationForDate(dateKey) {
+      if (!appState.vacations || appState.vacations.length === 0) return null;
+      const targetUTC = parseDateUTC(dateKey);
+      const msPerDay = 86400000;
+
+      for (const vac of appState.vacations) {
+        if (!vac.startDate || !vac.days) continue;
+        const startUTC = parseDateUTC(vac.startDate);
+        const endUTC = startUTC + (Number(vac.days) - 1) * msPerDay;
+        if (targetUTC >= startUTC && targetUTC <= endUTC) {
+          return vac;
+        }
+      }
+      return null;
+    }
+
+    function getBaseScaleStatus(dateKey) {
+      const custom = appState.daysData[dateKey];
+      if (custom && custom.override && custom.override !== 'auto') {
+        return {
+          type: custom.override,
+          isCustom: true,
+          note: custom.note || '',
+          customHoliday: !!custom.customHoliday
+        };
+      }
+
+      const startUTC = parseDateUTC(appState.config.startDate);
+      const currentUTC = parseDateUTC(dateKey);
+      const msPerDay = 86400000;
+      const diffDays = Math.floor((currentUTC - startUTC) / msPerDay);
+
+      if (diffDays < 0) {
+        return {
+          type: 'pre-start',
+          isCustom: false,
+          note: custom ? (custom.note || '') : '',
+          customHoliday: custom ? !!custom.customHoliday : false
+        };
+      }
+
+      const workLen = Number(appState.config.workDays) || 3;
+      const offLen = Number(appState.config.offDays) || 3;
+      const cycleLen = workLen + offLen;
+      const posInCycle = diffDays % cycleLen;
+      const isWork = posInCycle < workLen;
+
+      return {
+        type: isWork ? 'work' : 'off',
+        cycleDay: isWork ? (posInCycle + 1) : (posInCycle - workLen + 1),
+        isCustom: false,
+        note: custom ? (custom.note || '') : '',
+        customHoliday: custom ? !!custom.customHoliday : false
+      };
+    }
+
+    function getDayStatus(dateKey) {
+      const base = getBaseScaleStatus(dateKey);
+      const vac = getVacationForDate(dateKey);
+
+      if (vac && base.type !== 'pre-start') {
+        return {
+          ...base,
+          type: 'vacation',
+          originalType: base.type,
+          vacationInfo: vac
+        };
+      }
+
+      return {
+        ...base,
+        originalType: base.type,
+        vacationInfo: null
+      };
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DO CALENDÁRIO
+    // =========================================================================
+    function renderApp() {
+      document.body.className = appState.theme === 'dark' ? 'dark' : '';
+      document.getElementById('themeBtn').textContent = appState.theme === 'dark' ? '☀️ Claro' : '🌙 Escuro';
+      document.getElementById('currentYearLabel').textContent = selectedYear;
+      document.querySelectorAll('.yr-txt').forEach(el => el.textContent = selectedYear);
+      document.getElementById('shiftBadge').textContent = `⏰ ${appState.config.shiftText}`;
+      document.getElementById('statStartDate').textContent = formatDateBR(appState.config.startDate);
+      document.getElementById('headerApptCount').textContent = getYearAppointmentsCount(selectedYear);
+
+      const container = document.getElementById('calendarContainer');
+      container.innerHTML = '';
+
+      if (viewMode === 'single' || viewMode === 'month') {
+        container.classList.add('single-month');
+        document.getElementById('singleMonthNav').style.display = 'flex';
+        document.getElementById('singleMonthTitle').textContent = `${MONTH_NAMES[singleMonthIndex]} ${selectedYear}`;
+      } else {
+        container.classList.remove('single-month');
+        document.getElementById('singleMonthNav').style.display = 'none';
+      }
+
+      const today = new Date();
+      const todayKey = formatDateKey(today.getFullYear(), today.getMonth(), today.getDate());
+      const todayUTC = parseDateUTC(todayKey);
+      const yearHolidays = getYearHolidays(selectedYear);
+
+      let totalWorkYear = 0;
+      let totalOffYear = 0;
+      let totalVacationDaysYear = 0;
+      let abatedWorkDaysYear = 0;
+      let totalHolidaysYear = 0;
+
+      for (let m = 0; m < 12; m++) {
+        const daysInMonth = new Date(selectedYear, m + 1, 0).getDate();
+        const firstWeekday = new Date(selectedYear, m, 1).getDay();
+
+        let monthWork = 0;
+        let monthOff = 0;
+
+        const monthCard = document.createElement('div');
+        monthCard.className = 'month-card';
+        if (viewMode === 'month' && m !== singleMonthIndex) {
+          monthCard.style.display = 'none';
+        }
+
+        let daysHTML = '';
+
+        // Espaços vazios antes do dia 1
+        for (let empty = 0; empty < firstWeekday; empty++) {
+          daysHTML += `<div class="day-cell empty"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateKey = formatDateKey(selectedYear, m, d);
+          const cellUTC = parseDateUTC(dateKey);
+          const weekdayIndex = new Date(selectedYear, m, d).getDay();
+          const isWeekend = weekdayIndex === 0 || weekdayIndex === 6;
+          const isPast = cellUTC < todayUTC;
+          const isToday = dateKey === todayKey;
+
+          const status = getDayStatus(dateKey);
+          const nationalHolidayName = yearHolidays[dateKey] || '';
+          const isHoliday = Boolean(nationalHolidayName) || status.customHoliday;
+          const dayAppts = getDayAppointments(dateKey);
+          const hasAppt = dayAppts.length > 0;
+
+          if (isHoliday) totalHolidaysYear++;
+
+          if (status.type === 'work') {
+            monthWork++;
+            totalWorkYear++;
+          } else if (status.type === 'off') {
+            monthOff++;
+            totalOffYear++;
+          } else if (status.type === 'vacation') {
+            totalVacationDaysYear++;
+            if (status.originalType === 'work') {
+              abatedWorkDaysYear++;
+            }
+          }
+
+          const hasNote = (status.note && status.note.trim() !== '') || status.isCustom;
+
+          // Rótulo do dia: Feriado mantém TRAB ou FOLGA conforme a escala!
+          let tagLabel = '—';
+          if (status.type === 'work') tagLabel = 'TRAB';
+          else if (status.type === 'off') tagLabel = 'FOLGA';
+          else if (status.type === 'vacation') tagLabel = 'FÉRIAS';
+
+          const classes = [
+            'day-cell',
+            status.type,
+            isWeekend ? 'weekend' : '',
+            isHoliday ? 'holiday' : '',
+            isPast ? 'past-day' : '',
+            isToday ? 'today' : ''
+          ].filter(Boolean).join(' ');
+
+          const holidayTitle = isHoliday
+            ? ` | 🎉 Feriado${nationalHolidayName ? ': ' + nationalHolidayName : ''}`
+            : '';
+
+          const apptTitle = hasAppt
+            ? ` | 📌 ${dayAppts.length} compromisso(s)`
+            : '';
+
+          daysHTML += `
+            <div class="${classes}" onclick="openDayModal('${dateKey}')" title="${formatDateBR(dateKey)} - ${tagLabel}${holidayTitle}${apptTitle}">
+              ${isHoliday ? '<span class="holiday-badge">🎉</span>' : ''}
+              ${hasNote ? '<span class="note-dot">📝</span>' : ''}
+              <span>${d}</span>
+              <span class="day-tag">${tagLabel}</span>
+              ${hasAppt ? '<span class="appt-badge">📌</span>' : ''}
+            </div>
+          `;
+        }
+
+        const monthHours = monthWork * (Number(appState.config.hoursPerDay) || 12);
+
+        monthCard.innerHTML = `
+          <div class="month-header">
+            <span class="month-title">📅 ${MONTH_NAMES[m]}</span>
+            <span class="month-stats">🏭 ${monthWork}d (${monthHours}h) | 🌴 ${monthOff}d</span>
+          </div>
+          <div class="weekdays">
+            ${WEEKDAY_NAMES.map((w, idx) => `<div class="${idx === 0 || idx === 6 ? 'wk-end' : ''}">${w}</div>`).join('')}
+          </div>
+          <div class="days-grid">
+            ${daysHTML}
+          </div>
+        `;
+
+        container.appendChild(monthCard);
+      }
+
+      const hoursPerDay = Number(appState.config.hoursPerDay) || 12;
+      const totalHoursYear = totalWorkYear * hoursPerDay;
+      const abatedHoursYear = abatedWorkDaysYear * hoursPerDay;
+
+      document.getElementById('statWorkDays').textContent = `${totalWorkYear} dias`;
+      document.getElementById('statWorkSub').textContent = abatedWorkDaysYear > 0
+        ? `🏖️ -${abatedWorkDaysYear} dias abatidos por férias`
+        : 'Sem abate de férias';
+
+      document.getElementById('statOffDays').textContent = `${totalOffYear} dias`;
+      document.getElementById('statVacationSub').textContent = totalVacationDaysYear > 0
+        ? `🏖️ + ${totalVacationDaysYear} dias de férias`
+        : '';
+
+      document.getElementById('statTotalHours').textContent = `${totalHoursYear}h`;
+      document.getElementById('statHoursSub').textContent = abatedHoursYear > 0
+        ? `🏖️ -${abatedHoursYear}h abatidas por férias`
+        : `${hoursPerDay}h por turno`;
+
+      document.getElementById('statHolidaysCount').textContent = `🎉 ${totalHolidaysYear} feriados no ano`;
+    }
+
+    // =========================================================================
+    // INTERAÇÕES, COMPROMISSOS (CRUD), AGENDA E MODAIS
+    // =========================================================================
+    function changeYear(delta) {
+      playBeep(480);
+      selectedYear += delta;
+      renderApp();
+    }
+
+    function setViewMode(mode) {
+      playBeep(540);
+      viewMode = mode;
+      document.getElementById('btnViewAll').classList.toggle('active', mode === 'all');
+      document.getElementById('btnViewMonth').classList.toggle('active', mode === 'month');
+      renderApp();
+    }
+
+    function changeSingleMonth(delta) {
+      playBeep(500);
+      singleMonthIndex += delta;
+      if (singleMonthIndex < 0) {
+        singleMonthIndex = 11;
+        selectedYear--;
+      } else if (singleMonthIndex > 11) {
+        singleMonthIndex = 0;
+        selectedYear++;
+      }
+      renderApp();
+    }
+
+    function toggleTheme() {
+      playBeep(600);
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      renderApp();
+    }
+
+    function openDayModal(dateKey) {
+      playBeep(580);
+      activeDateKey = dateKey;
+      cancelApptEdit();
+
+      const year = parseInt(dateKey.split('-')[0], 10);
+      const yearHolidays = getYearHolidays(year);
+      const nationalHoliday = yearHolidays[dateKey] || '';
+      const status = getDayStatus(dateKey);
+      const saved = appState.daysData[dateKey] || { override: 'auto', note: '', customHoliday: false, appointments: [] };
+
+      document.getElementById('modalDateTitle').textContent = `📅 Dia ${formatDateBR(dateKey)}`;
+
+      const holidayBanner = document.getElementById('modalHolidayBanner');
+      if (nationalHoliday || saved.customHoliday) {
+        holidayBanner.style.display = 'block';
+        holidayBanner.textContent = nationalHoliday
+          ? `🎉 Feriado Nacional: ${nationalHoliday}`
+          : '🎉 Feriado Municipal / Ponto Facultativo';
+      } else {
+        holidayBanner.style.display = 'none';
+      }
+
+      const badge = document.getElementById('modalStatusBadge');
+      if (status.type === 'vacation') {
+        badge.style.background = 'var(--vacation-light)';
+        badge.style.color = 'var(--vacation-bg)';
+        badge.textContent = `🏖️ EM FÉRIAS (${status.vacationInfo.label || 'Período programado'})`;
+      } else if (status.type === 'work') {
+        badge.style.background = 'var(--work-light)';
+        badge.style.color = 'var(--work-bg)';
+        badge.textContent = `🏭 DIA DE TRABALHO (${appState.config.shiftText})`;
+      } else if (status.type === 'off') {
+        badge.style.background = 'var(--off-light)';
+        badge.style.color = 'var(--off-bg)';
+        badge.textContent = '🌴 DIA DE FOLGA';
+      } else {
+        badge.style.background = 'var(--border)';
+        badge.style.color = 'var(--text-muted)';
+        badge.textContent = '⏳ Anterior ao início da escala';
+      }
+
+      document.getElementById('dayOverride').value = saved.override || 'auto';
+      document.getElementById('dayCustomHoliday').checked = !!saved.customHoliday;
+      document.getElementById('dayNote').value = saved.note || '';
+
+      renderDayAppointments();
+      document.getElementById('dayModal').classList.add('open');
+    }
+
+    function renderDayAppointments() {
+      if (!activeDateKey) return;
+      const list = getDayAppointments(activeDateKey);
+      const container = document.getElementById('dayAppointmentsList');
+      const counter = document.getElementById('apptCounter');
+      counter.textContent = `${list.length} marcado(s)`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="font-size: 0.82rem; color: var(--text-muted); text-align: center; padding: 6px 0;">Nenhum compromisso neste dia.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(appt => `
+        <div class="appt-item ${appt.done ? 'done' : ''}">
+          <div class="appt-item-info">
+            <span class="appt-item-time">${appt.time ? '⏰ ' + appt.time : '⏰ Horário livre'}${appt.done ? ' • ✅ Concluído' : ''}</span>
+            <strong>📌 ${escapeHTML(appt.title)}</strong>
+            ${appt.desc ? `<div class="appt-item-desc">${escapeHTML(appt.desc)}</div>` : ''}
+          </div>
+          <div class="appt-actions">
+            <button class="icon-btn" style="background: #059669;" onclick="toggleDoneAppointment('${appt.id}')" title="Marcar/desmarcar concluído">✅</button>
+            <button class="icon-btn" style="background: #2563eb;" onclick="startEditAppointment('${appt.id}')" title="Editar compromisso">✏️</button>
+            <button class="icon-btn" style="background: #ef4444;" onclick="deleteAppointment('${appt.id}')" title="Excluir compromisso">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function saveAppointment() {
+      if (!activeDateKey) return;
+      const titleInput = document.getElementById('apptTitle');
+      const timeInput = document.getElementById('apptTime');
+      const descInput = document.getElementById('apptDesc');
+
+      const title = titleInput.value.trim();
+      const time = timeInput.value;
+      const desc = descInput.value.trim();
+
+      if (!title) {
+        alert('Digite o nome do compromisso.');
+        titleInput.focus();
+        return;
+      }
+
+      playBeep(700);
+
+      if (!appState.daysData[activeDateKey]) {
+        appState.daysData[activeDateKey] = {
+          override: 'auto',
+          note: '',
+          customHoliday: false,
+          appointments: []
+        };
+      }
+
+      if (!Array.isArray(appState.daysData[activeDateKey].appointments)) {
+        appState.daysData[activeDateKey].appointments = [];
+      }
+
+      if (editingApptId) {
+        const idx = appState.daysData[activeDateKey].appointments.findIndex(a => a.id === editingApptId);
+        if (idx !== -1) {
+          appState.daysData[activeDateKey].appointments[idx] = {
+            ...appState.daysData[activeDateKey].appointments[idx],
+            title,
+            time,
+            desc
+          };
+        }
+      } else {
+        appState.daysData[activeDateKey].appointments.push({
+          id: Date.now().toString() + '_' + Math.random().toString(36).slice(2, 6),
+          title,
+          time,
+          desc,
+          done: false
+        });
+      }
+
+      appState.daysData[activeDateKey].appointments.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
+
+      cancelApptEdit();
+      saveState();
+      renderDayAppointments();
+      renderApp();
+    }
+
+    function toggleDoneAppointment(apptId) {
+      if (!activeDateKey || !appState.daysData[activeDateKey]) return;
+      const list = appState.daysData[activeDateKey].appointments || [];
+      const appt = list.find(a => a.id === apptId);
+      if (!appt) return;
+      appt.done = !appt.done;
+      playBeep(appt.done ? 760 : 460);
+      saveState();
+      renderDayAppointments();
+    }
+
+    function startEditAppointment(apptId) {
+      if (!activeDateKey) return;
+      const list = getDayAppointments(activeDateKey);
+      const appt = list.find(a => a.id === apptId);
+      if (!appt) return;
+
+      playBeep(560);
+      editingApptId = appt.id;
+      document.getElementById('apptTitle').value = appt.title || '';
+      document.getElementById('apptTime').value = appt.time || '';
+      document.getElementById('apptDesc').value = appt.desc || '';
+      document.getElementById('apptSaveBtn').textContent = '💾 Salvar Edição';
+      document.getElementById('apptCancelEditBtn').style.display = 'inline-flex';
+    }
+
+    function cancelApptEdit() {
+      editingApptId = null;
+      document.getElementById('apptTitle').value = '';
+      document.getElementById('apptTime').value = '';
+      document.getElementById('apptDesc').value = '';
+      document.getElementById('apptSaveBtn').textContent = '➕ Adicionar Compromisso';
+      document.getElementById('apptCancelEditBtn').style.display = 'none';
+    }
+
+    function deleteAppointment(apptId) {
+      if (!activeDateKey || !appState.daysData[activeDateKey]) return;
+      playBeep(320);
+      if (!confirm('Deseja realmente excluir este compromisso?')) return;
+
+      appState.daysData[activeDateKey].appointments = (appState.daysData[activeDateKey].appointments || [])
+        .filter(a => a.id !== apptId);
+
+      if (editingApptId === apptId) {
+        cancelApptEdit();
+      }
+
+      const current = appState.daysData[activeDateKey];
+      if ((!current.override || current.override === 'auto') && !current.customHoliday && (!current.note || current.note.trim() === '') && current.appointments.length === 0) {
+        delete appState.daysData[activeDateKey];
+      }
+
+      saveState();
+      renderDayAppointments();
+      renderApp();
+    }
+
+    function copyDaySummaryWhatsApp() {
+      if (!activeDateKey) return;
+      const status = getDayStatus(activeDateKey);
+      const note = (document.getElementById('dayNote').value || '').trim();
+      const appts = getDayAppointments(activeDateKey);
+
+      let statusTxt = 'Escala 3x3';
+      if (status.type === 'work') statusTxt = `Trabalho (${appState.config.shiftText})`;
+      else if (status.type === 'off') statusTxt = 'Folga';
+      else if (status.type === 'vacation') statusTxt = `Férias (${status.vacationInfo?.label || 'Período'})`;
+
+      let lines = [
+        `📅 *${formatDateBR(activeDateKey)}* — ${statusTxt}`
+      ];
+
+      if (note) {
+        lines.push(`📝 *Anotação:* ${note}`);
+      }
+
+      if (appts.length > 0) {
+        lines.push(`📌 *Compromissos:*`);
+        appts.forEach(a => {
+          const check = a.done ? '✅' : '▫️';
+          const hr = a.time ? ` às ${a.time}` : '';
+          lines.push(`${check} *${a.title}*${hr}${a.desc ? ` — ${a.desc}` : ''}`);
+        });
+      }
+
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          playBeep(740);
+          alert('Resumo copiado para o WhatsApp!');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      playBeep(740);
+      alert('Resumo copiado para o WhatsApp!');
+    }
+
+    function saveDayData() {
+      if (!activeDateKey) return;
+      playBeep(700);
+      const override = document.getElementById('dayOverride').value;
+      const customHoliday = document.getElementById('dayCustomHoliday').checked;
+      const note = document.getElementById('dayNote').value.trim();
+      const existingAppts = getDayAppointments(activeDateKey);
+
+      if (override === 'auto' && !customHoliday && note === '' && existingAppts.length === 0) {
+        delete appState.daysData[activeDateKey];
+      } else {
+        appState.daysData[activeDateKey] = {
+          override,
+          customHoliday,
+          note,
+          appointments: existingAppts
+        };
+      }
+
+      saveState();
+      closeModal('dayModal');
+      renderApp();
+    }
+
+    function clearDayData() {
+      if (!activeDateKey) return;
+      playBeep(320);
+      if (!confirm('Limpar compromissos, anotação e configurações manuais deste dia?')) return;
+      delete appState.daysData[activeDateKey];
+      cancelApptEdit();
+      saveState();
+      closeModal('dayModal');
+      renderApp();
+    }
+
+    // =========================================================================
+    // AGENDA ANUAL DE COMPROMISSOS
+    // =========================================================================
+    function openAgendaModal() {
+      playBeep(580);
+      const container = document.getElementById('agendaListContainer');
+      const items = [];
+
+      const sortedKeys = Object.keys(appState.daysData || {})
+        .filter(k => k.startsWith(`${selectedYear}-`))
+        .sort();
+
+      for (const dateKey of sortedKeys) {
+        const appts = getDayAppointments(dateKey);
+        const st = getDayStatus(dateKey);
+        let stLabel = '—';
+        if (st.type === 'work') stLabel = 'TRAB';
+        else if (st.type === 'off') stLabel = 'FOLGA';
+        else if (st.type === 'vacation') stLabel = 'FÉRIAS';
+
+        for (const appt of appts) {
+          items.push({ dateKey, stLabel, appt });
+        }
+      }
+
+      if (items.length === 0) {
+        container.innerHTML = `<p style="font-size: 0.88rem; color: var(--text-muted); text-align: center; padding: 14px;">Nenhum compromisso cadastrado em ${selectedYear}.</p>`;
+      } else {
+        container.innerHTML = items.map(({ dateKey, stLabel, appt }) => `
+          <div class="agenda-item ${appt.done ? 'done' : ''}">
+            <div>
+              <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted);">
+                📅 ${formatDateBR(dateKey)} ${appt.time ? '• ⏰ ' + appt.time : ''}
+                <span class="pill">${stLabel}</span>
+                ${appt.done ? '<span class="pill">✅ Feito</span>' : ''}
+              </div>
+              <strong style="font-size: 0.95rem; display: block; margin-top: 2px;">📌 ${escapeHTML(appt.title)}</strong>
+              ${appt.desc ? `<div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">${escapeHTML(appt.desc)}</div>` : ''}
+            </div>
+            <button class="btn btn-primary" style="padding: 6px 10px; font-size: 0.8rem; flex-shrink: 0;" onclick="closeModal('agendaModal'); openDayModal('${dateKey}')">Abrir Dia</button>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('agendaModal').classList.add('open');
+    }
+
+    // =========================================================================
+    // GERENCIAMENTO DE FÉRIAS
+    // =========================================================================
+    function openVacationModal() {
+      playBeep(580);
+      if (!document.getElementById('vacStartDate').value) {
+        document.getElementById('vacStartDate').value = `${selectedYear}-09-01`;
+      }
+      renderVacationList();
+      document.getElementById('vacationModal').classList.add('open');
+    }
+
+    function addVacationPeriod() {
+      const startDate = document.getElementById('vacStartDate').value;
+      const days = parseInt(document.getElementById('vacDaysCount').value, 10);
+      const label = document.getElementById('vacLabel').value.trim() || 'Férias';
+
+      if (!startDate || !days || days < 1) {
+        alert('Por favor, informe a data de início e a quantidade de dias de férias.');
+        return;
+      }
+
+      playBeep(720);
+      appState.vacations.push({
+        id: Date.now().toString(),
+        startDate,
+        days,
+        label
+      });
+
+      document.getElementById('vacLabel').value = '';
+      saveState();
+      renderVacationList();
+      renderApp();
+    }
+
+    function removeVacationPeriod(id) {
+      playBeep(350);
+      appState.vacations = appState.vacations.filter(v => v.id !== id);
+      saveState();
+      renderVacationList();
+      renderApp();
+    }
+
+    function renderVacationList() {
+      const listEl = document.getElementById('vacationListContainer');
+      if (!appState.vacations || appState.vacations.length === 0) {
+        listEl.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 10px;">Nenhuma férias cadastrada ainda.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.vacations.map(v => {
+        const endDateKey = addDaysUTC(new Date(parseDateUTC(v.startDate)), Number(v.days) - 1);
+        return `
+          <div class="vacation-item">
+            <div>
+              <strong>🏖️ ${escapeHTML(v.label)} (${v.days} dias)</strong><br>
+              <span style="color: var(--text-muted); font-size: 0.8rem;">
+                De ${formatDateBR(v.startDate)} até ${formatDateBR(endDateKey)}
+              </span>
+            </div>
+            <button class="btn" style="background: #ef4444; padding: 6px 10px;" onclick="removeVacationPeriod('${v.id}')" title="Remover Férias">🗑️</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // CONFIGURAÇÕES E BACKUP
+    // =========================================================================
+    function openConfigModal() {
+      playBeep(580);
+      document.getElementById('cfgStartDate').value = appState.config.startDate;
+      document.getElementById('cfgWorkDays').value = appState.config.workDays;
+      document.getElementById('cfgOffDays').value = appState.config.offDays;
+      document.getElementById('cfgShiftText').value = appState.config.shiftText;
+      document.getElementById('cfgHoursPerDay').value = appState.config.hoursPerDay;
+      document.getElementById('configModal').classList.add('open');
+    }
+
+    function saveConfig() {
+      playBeep(720);
+      appState.config.startDate = document.getElementById('cfgStartDate').value || '2027-01-07';
+      appState.config.workDays = parseInt(document.getElementById('cfgWorkDays').value, 10) || 3;
+      appState.config.offDays = parseInt(document.getElementById('cfgOffDays').value, 10) || 3;
+      appState.config.shiftText = document.getElementById('cfgShiftText').value.trim() || '05:00 às 17:00 (12h)';
+      appState.config.hoursPerDay = parseFloat(document.getElementById('cfgHoursPerDay').value) || 12;
+
+      const startYear = parseInt(appState.config.startDate.split('-')[0], 10);
+      if (startYear) selectedYear = startYear;
+
+      saveState();
+      closeModal('configModal');
+      renderApp();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function exportBackup() {
+      playBeep(660);
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `escala-3x3-backup-${selectedYear}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') {
+            alert('Arquivo JSON inválido.');
+            return;
+          }
+          appState = {
+            config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) },
+            daysData: parsed.daysData && typeof parsed.daysData === 'object' ? parsed.daysData : {},
+            vacations: Array.isArray(parsed.vacations) ? parsed.vacations : [],
+            theme: parsed.theme === 'dark' ? 'dark' : 'light'
+          };
+          saveState();
+          renderApp();
+          playBeep(740);
+          alert('Backup importado com sucesso!');
+        } catch (err) {
+          alert('Não foi possível ler o arquivo JSON.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Fechar modal clicando fora
+    window.onclick = function(event) {
+      if (event.target.classList.contains('modal-backdrop')) {
+        event.target.classList.remove('open');
+      }
+    };
+
+    // Inicializar aplicativo
+    renderApp();
+  </script>
+</body>
+</html>
+
+ 
